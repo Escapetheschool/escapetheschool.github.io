@@ -1,771 +1,154 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>St. Paul Escape | Run, Then, For Victory</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>St. Paul Escape — Grand Atrium Edition</title>
 <style>
-*{margin:0;padding:0;box-sizing:border-box;}
-body{background:#000;overflow:hidden;font-family:'Segoe UI',sans-serif;touch-action:none;}
-#c{display:block;width:100vw;height:100vh;}
-
-/* HUD */
-#hud{position:fixed;top:0;left:0;width:100%;pointer-events:none;z-index:10;}
-#topbar{display:flex;justify-content:space-between;align-items:center;padding:10px 16px;background:linear-gradient(to bottom,rgba(0,0,0,0.7),transparent);}
-#school-logo{display:flex;align-items:center;gap:8px;}
-#school-logo span{color:#f5c842;font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase;text-shadow:0 1px 4px #000;}
-#danger-bar{width:140px;height:8px;background:rgba(255,255,255,0.15);border-radius:4px;overflow:hidden;border:1px solid rgba(255,100,0,0.3);}
-#danger-fill{height:100%;width:0%;background:linear-gradient(to right,#00ff88,#ffaa00,#ff3300);border-radius:4px;transition:width 0.2s;}
-#danger-label{color:#fff;font-size:9px;text-align:right;margin-top:2px;opacity:0.7;}
-#exits-left{color:#7effa0;font-size:11px;font-weight:700;}
-
-/* Minimap */
-#minimap{position:fixed;bottom:80px;right:12px;width:110px;height:110px;background:rgba(0,0,0,0.6);border:1.5px solid #f5c842;border-radius:6px;z-index:10;overflow:hidden;display:none;}
-#minimap canvas{width:100%;height:100%;}
-#minimap-label{position:absolute;top:2px;left:4px;color:#f5c842;font-size:8px;font-weight:700;letter-spacing:0.5px;}
-
-/* Mobile controls */
-#mobile-controls{position:fixed;bottom:0;left:0;width:100%;height:75px;z-index:10;display:none;pointer-events:none;}
-#joystick-zone{position:fixed;bottom:12px;left:12px;width:120px;height:120px;pointer-events:all;}
-#joystick-base{width:100px;height:100px;border-radius:50%;background:rgba(255,255,255,0.08);border:2px solid rgba(255,255,255,0.2);position:absolute;top:10px;left:10px;}
-#joystick-stick{width:40px;height:40px;border-radius:50%;background:rgba(245,200,66,0.6);border:2px solid #f5c842;position:absolute;top:40px;left:40px;}
-#btn-sprint{position:fixed;bottom:30px;right:140px;width:64px;height:64px;border-radius:50%;background:rgba(255,80,80,0.25);border:2px solid #ff5555;color:#ff5555;font-size:10px;font-weight:700;display:flex;align-items:center;justify-content:center;pointer-events:all;user-select:none;text-align:center;line-height:1.2;}
-#btn-crouch{position:fixed;bottom:30px;right:68px;width:64px;height:64px;border-radius:50%;background:rgba(100,180,255,0.2);border:2px solid #64b4ff;color:#64b4ff;font-size:10px;font-weight:700;display:flex;align-items:center;justify-content:center;pointer-events:all;user-select:none;text-align:center;line-height:1.2;}
-
-/* Overlay screens */
-.overlay{position:fixed;inset:0;z-index:20;display:none;align-items:center;justify-content:center;}
-.screen-inner{text-align:center;max-width:420px;padding:24px;width:90%;}
-.logo-badge{width:88px;height:88px;border-radius:50%;background:linear-gradient(135deg,#c0392b,#f39c12);display:flex;align-items:center;justify-content:center;margin:0 auto 16px;box-shadow:0 0 32px rgba(240,160,0,0.4);font-size:36px;}
-h1.game-title{color:#f5c842;font-size:clamp(22px,5vw,32px);font-weight:900;letter-spacing:2px;text-shadow:0 0 20px rgba(245,200,66,0.5);margin-bottom:4px;}
-.subtitle{color:#aaa;font-size:12px;letter-spacing:3px;margin-bottom:20px;}
-.story-box{background:rgba(255,255,255,0.04);border:1px solid rgba(245,200,66,0.2);border-radius:10px;padding:14px;margin-bottom:20px;text-align:left;}
-.story-box p{color:#ccc;font-size:12px;line-height:1.7;}
-.story-box p span{color:#f5c842;font-weight:700;}
-.enemies-preview{display:flex;gap:10px;justify-content:center;margin-bottom:20px;}
-.enemy-card{background:rgba(255,255,255,0.05);border:1px solid rgba(255,80,80,0.3);border-radius:8px;padding:10px 12px;text-align:center;flex:1;}
-.enemy-card .icon{font-size:24px;margin-bottom:4px;}
-.enemy-card .name{color:#ff8888;font-size:10px;font-weight:700;}
-.enemy-card .desc{color:#888;font-size:9px;margin-top:2px;}
-.exits-info{display:flex;gap:8px;justify-content:center;margin-bottom:20px;}
-.exit-badge{background:rgba(0,255,100,0.08);border:1px solid rgba(0,255,100,0.3);border-radius:6px;padding:6px 10px;color:#7effa0;font-size:10px;font-weight:700;}
-.btn-play{background:linear-gradient(135deg,#c0392b,#f39c12);color:#fff;border:none;padding:14px 40px;border-radius:30px;font-size:16px;font-weight:900;letter-spacing:2px;cursor:pointer;box-shadow:0 4px 24px rgba(240,120,0,0.4);width:100%;}
-.btn-play:active{transform:scale(0.97);}
-.controls-hint{color:#555;font-size:10px;margin-top:12px;line-height:1.8;}
-.controls-hint span{color:#888;}
-
-#caught-screen{background:rgba(0,0,0,0.92);}
-#caught-screen .screen-inner{animation:shake 0.5s ease;}
-@keyframes shake{0%,100%{transform:translateX(0);}20%,60%{transform:translateX(-8px);}40%,80%{transform:translateX(8px);}}
-.caught-icon{font-size:64px;margin-bottom:12px;}
-.caught-title{color:#ff4444;font-size:28px;font-weight:900;margin-bottom:8px;}
-.caught-by{color:#aaa;font-size:14px;margin-bottom:20px;}
-.btn-retry{background:linear-gradient(135deg,#1a1a2e,#16213e);color:#f5c842;border:2px solid #f5c842;padding:12px 32px;border-radius:24px;font-size:14px;font-weight:700;cursor:pointer;width:100%;}
-
-#win-screen{background:rgba(0,20,0,0.95);}
-.win-title{color:#00ff88;font-size:28px;font-weight:900;margin-bottom:8px;text-shadow:0 0 20px #00ff88;}
-.win-sub{color:#aaa;font-size:13px;margin-bottom:20px;}
-.win-stats{background:rgba(0,255,100,0.05);border:1px solid rgba(0,255,100,0.2);border-radius:10px;padding:14px;margin-bottom:20px;}
-.stat-row{display:flex;justify-content:space-between;color:#ccc;font-size:12px;padding:4px 0;border-bottom:1px solid rgba(255,255,255,0.05);}
-.stat-row:last-child{border:none;}
-.stat-row span{color:#00ff88;font-weight:700;}
-
-#alert-popup{position:fixed;top:60px;left:50%;transform:translateX(-50%);background:rgba(0,0,0,0.85);border:1px solid #f5c842;border-radius:8px;padding:10px 20px;color:#f5c842;font-size:12px;font-weight:700;z-index:30;opacity:0;transition:opacity 0.3s;pointer-events:none;white-space:nowrap;}
-#alert-popup.show{opacity:1;}
-
-#compass{position:fixed;top:60px;right:12px;z-index:10;color:rgba(255,255,255,0.4);font-size:10px;text-align:center;}
+:root{--gold:#e7c77d;--cream:#e4d8b8;--rust:#934d3b;--glass:rgba(10,15,13,.88)}
+*{box-sizing:border-box}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#080c0a;color:#fff;font:14px/1.4 'Segoe UI',system-ui,sans-serif;touch-action:none;user-select:none}
+#c{display:block;width:100%;height:100%}
+#vignette{position:fixed;inset:0;pointer-events:none;background:radial-gradient(circle,transparent 55%,rgba(0,0,0,.6) 100%);transition:box-shadow .2s}
+#vignette.sneak{box-shadow:inset 0 0 95px rgba(0,0,0,.85)}
+#vignette.danger{box-shadow:inset 0 0 125px rgba(220,30,20,.58)}
+#vignette.hidden{box-shadow:inset 0 0 150px rgba(0,0,0,.96)}
+#hud{position:fixed;inset:0;pointer-events:none;text-shadow:0 2px 7px #000}
+#top{display:flex;align-items:center;justify-content:space-between;padding:12px 18px;background:linear-gradient(#000c,transparent)}
+#brand{font-size:12px;font-weight:900;letter-spacing:.18em;color:#f6e9c9}
+.meters{display:flex;flex-direction:column;gap:5px;align-items:center}
+.meter{width:180px;height:8px;border:1px solid #ffffff5c;border-radius:8px;background:#1119;overflow:hidden}
+.meter i{display:block;width:0;height:100%;background:linear-gradient(90deg,#51e891,#ffd253,#f34a38);transition:width .1s}
+.stamina{width:136px;height:5px;border:1px solid #ffffff38;border-radius:6px;background:#1118;overflow:hidden}
+.stamina i{display:block;width:100%;height:100%;background:linear-gradient(90deg,#58b8ff,#9ae6ff);transition:width .08s}
+#dangerText{font-size:9px;color:#eee9;letter-spacing:.16em}
+#rightHud{display:flex;align-items:center;gap:12px}
+#exits{font-size:11px;font-weight:800;letter-spacing:.12em;color:#ff7b7b}
+#exits.unlocked{color:#6bf0a6}
+#muteBtn{pointer-events:auto;background:#111a;border:1px solid #dfc07866;color:#f1dba4;border-radius:6px;padding:5px 10px;font-size:11px;font-weight:700;cursor:pointer;letter-spacing:.08em}
+#floorTag{position:fixed;top:64px;left:16px;padding:5px 10px;border:1px solid #dfc07866;border-radius:4px;background:#111a;color:#f1dba4;font-size:10px;letter-spacing:.14em}
+#objectives{position:fixed;top:98px;left:16px;padding:10px 13px;border:1px solid #dfc07844;border-radius:6px;background:#0d1411d4;font-size:11px;line-height:1.65;min-width:225px}
+.obj{color:#d8d0be;display:flex;align-items:center;gap:6px}
+.obj.done{color:#6bf0a6;text-decoration:line-through;opacity:.8}
+#prompt{position:fixed;bottom:112px;left:50%;transform:translateX(-50%);padding:8px 16px;border:1px solid #e7c77d;border-radius:20px;background:#101714eb;color:#f7e4b2;font-size:12px;font-weight:800;letter-spacing:.08em;display:none;box-shadow:0 6px 24px #000a}
+#crosshair{position:fixed;left:50%;top:50%;width:6px;height:6px;margin:-3px 0 0 -3px;border-radius:50%;background:rgba(255,255,255,.5);pointer-events:none}
+#map{position:fixed;right:14px;bottom:16px;width:164px;height:164px;border:1px solid #d8b96b;border-radius:8px;background:#06100cd6;box-shadow:0 7px 28px #0009}
+#map canvas{width:100%;height:100%}
+#map small{position:absolute;left:7px;top:5px;color:#e7c77d;font-weight:800;letter-spacing:.14em;font-size:9px}
+.toast{position:fixed;top:88px;left:50%;transform:translateX(-50%);padding:9px 16px;border:1px solid #dfbd67;border-radius:5px;background:#111e;color:#f4daa0;opacity:0;transition:.25s;pointer-events:none;font-weight:600;letter-spacing:.04em}
+.toast.on{opacity:1}
+.overlay{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:radial-gradient(ellipse,rgba(10,16,13,.45),rgba(5,10,8,.84));backdrop-filter:blur(5px);z-index:10;padding:18px}
+.overlay.show{display:flex}
+.card{width:min(540px,100%);padding:28px;border:1px solid #c8a85f8a;background:linear-gradient(145deg,#16201bf5,#080b0bfa);box-shadow:0 24px 100px #000e;border-radius:12px}
+.eyebrow{font-size:10px;color:#dfc078;letter-spacing:.24em;font-weight:800}
+.card h1{margin:8px 0;color:#f4e6c5;font-size:clamp(26px,5vw,42px);line-height:1.02;letter-spacing:.04em}
+.card p{color:#bac0b9;font-size:13px;line-height:1.65}
+.chips{display:flex;flex-wrap:wrap;gap:7px;margin:14px 0}
+.chip{border:1px solid #d0b46b48;background:#dbc27712;padding:5px 9px;color:#e9ddb9;border-radius:3px;font-size:10px;letter-spacing:.06em}
+.button{width:100%;border:0;border-radius:4px;padding:13px;background:linear-gradient(90deg,#9c513a,#d2ae63);color:#15120d;font-size:13px;font-weight:900;letter-spacing:.18em;cursor:pointer;margin-top:8px}
+.button:hover{filter:brightness(1.08)}
+.puzzle-box{background:#0b110e;border:1px solid #dfc07855;border-radius:8px;padding:16px;margin:14px 0;text-align:center}
+.puzzle-seq{font-size:20px;font-weight:800;letter-spacing:.14em;color:#f4e6c5;margin:10px 0}
+.puzzle-input{width:120px;padding:8px 12px;font-size:18px;text-align:center;background:#16201b;border:1px solid #e7c77d;color:#fff;border-radius:6px;outline:none}
+.switches{display:flex;justify-content:center;gap:12px;margin:14px 0}
+.sw{width:54px;height:72px;border-radius:8px;border:2px solid #555;background:#1a221e;color:#aaa;font-weight:900;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
+.sw.on{border-color:#6bf0a6;background:#193827;color:#6bf0a6;box-shadow:0 0 14px #6bf0a644}
+#mobile{display:none;position:fixed;inset:auto 0 8px;height:120px;pointer-events:none}
+.joy{position:absolute;left:14px;bottom:4px;width:105px;height:105px;border-radius:50%;border:1px solid #ffffff70;background:#1118;pointer-events:auto}
+.stick{position:absolute;left:32px;top:32px;width:39px;height:39px;border-radius:50%;background:#dec274a8;border:1px solid #f4dda0}
+.mBtns{position:absolute;right:14px;bottom:14px;display:flex;gap:8px;pointer-events:auto}
+.mBtns button{height:50px;min-width:50px;border-radius:50%;background:#111b;border:1px solid #f0d58d;color:#f1dda6;font-size:9px;font-weight:900;touch-action:none}
+.caught h1{color:#ed7666}
+.victory h1{color:#8ae3a7}
 </style>
 </head>
 <body>
-
-<!-- HUD -->
-<div id="hud">
-  <div id="topbar">
-    <div id="school-logo">
-      <div style="width:28px;height:28px;border-radius:50%;background:linear-gradient(135deg,#c0392b,#f39c12);display:flex;align-items:center;justify-content:center;font-size:14px;">✝</div>
-      <span>St. Paul Escape</span>
-    </div>
-    <div style="text-align:center;">
-      <div id="danger-bar"><div id="danger-fill"></div></div>
-      <div id="danger-label">DETECTION</div>
-    </div>
-    <div id="exits-left">EXITS: 3</div>
-  </div>
-</div>
-
-<div id="minimap">
-  <div id="minimap-label">MAP</div>
-  <canvas id="mm" width="110" height="110"></canvas>
-</div>
-
-<div id="mobile-controls">
-  <div id="joystick-zone">
-    <div id="joystick-base"></div>
-    <div id="joystick-stick"></div>
-  </div>
-  <div id="btn-sprint">SPRINT<br>🏃</div>
-  <div id="btn-crouch">SNEAK<br>🦶</div>
-</div>
-
-<div id="alert-popup"></div>
 <canvas id="c"></canvas>
-
-<!-- START SCREEN -->
-<div id="start-screen" class="overlay" style="display:flex;background:linear-gradient(135deg,#0a0a0a 0%,#1a0800 50%,#0a0a0a 100%);">
-  <div class="screen-inner">
-    <div class="logo-badge">✝</div>
-    <h1 class="game-title">ST. PAUL ESCAPE</h1>
-    <div class="subtitle">RUN · THEN · FOR VICTORY</div>
-    <div class="story-box">
-      <p>It's <span>3rd period</span>. You're in Class IX-E. The sun is out. The school gate is calling.<br><br>
-      Escape through any of the <span>3 exits</span> without getting caught by the <span>Father, Sister, or Discipline Sir.</span><br><br>
-      They are always watching. Always patrolling. One wrong move and you're back in class.</p>
+<div id="vignette"></div>
+<div id="crosshair"></div>
+<div id="hud">
+  <div id="top">
+    <div id="brand">ST. PAUL · INDORE</div>
+    <div class="meters">
+      <div class="meter"><i id="danger"></i></div>
+      <div id="dangerText">DETECTION</div>
+      <div class="stamina"><i id="stamina"></i></div>
     </div>
-    <div class="enemies-preview">
-      <div class="enemy-card"><div class="icon">👨‍⚖️</div><div class="name">FATHER</div><div class="desc">Slow. Sees far.</div></div>
-      <div class="enemy-card"><div class="icon">👩‍🦳</div><div class="name">SISTER</div><div class="desc">Fast. Hears you.</div></div>
-      <div class="enemy-card"><div class="icon">👨‍💼</div><div class="name">DISC. SIR</div><div class="desc">Wide. Whistles.</div></div>
+    <div id="rightHud">
+      <div id="exits">GATES: LOCKED</div>
+      <button id="muteBtn">SFX: ON</button>
     </div>
-    <div class="exits-info">
-      <div class="exit-badge">🚪 MAIN GATE</div>
-      <div class="exit-badge">🚪 SIDE GATE</div>
-      <div class="exit-badge">🍽 CANTEEN</div>
-    </div>
-    <button class="btn-play" onclick="startGame()">▶ START ESCAPING</button>
-    <div class="controls-hint">
-      <span>WASD / Arrow Keys</span> — Move &nbsp;|&nbsp; <span>Mouse drag</span> — Look &nbsp;|&nbsp; <span>Shift</span> — Sprint &nbsp;|&nbsp; <span>Ctrl</span> — Sneak<br>
-      Mobile: <span>Joystick</span> (left) to move, drag right side to look, <span>Sprint / Sneak</span> buttons
-    </div>
+  </div>
+  <div id="floorTag">CENTRAL CAGED ATRIUM</div>
+  <div id="objectives">
+    <div style="font-weight:800;color:#e7c77d;letter-spacing:.12em;margin-bottom:4px;font-size:10px">OBJECTIVES</div>
+    <div class="obj" id="objBreaker"><span>[ ]</span> Hack Breaker (Computer Lab)</div>
+    <div class="obj" id="objSafe"><span>[ ]</span> Crack Safe (Principal 1F)</div>
+    <div class="obj" id="objEscape"><span>[ ]</span> Escape via Any Gate</div>
+  </div>
+  <div id="prompt">[E] INTERACT</div>
+</div>
+<div id="map"><small>ATRIUM / FLOOR</small><canvas id="mm" width="164" height="164"></canvas></div>
+<div class="toast" id="toast"></div>
+<div id="mobile">
+  <div class="joy" id="joy"><div class="stick" id="stick"></div></div>
+  <div class="mBtns">
+    <button id="useBtn">USE</button>
+    <button id="jumpBtn">JUMP</button>
+    <button id="sprint">SPRINT</button>
+    <button id="sneak">SNEAK</button>
   </div>
 </div>
 
-<!-- CAUGHT SCREEN -->
-<div id="caught-screen" class="overlay">
-  <div class="screen-inner">
-    <div class="caught-icon">😱</div>
-    <div class="caught-title">CAUGHT!</div>
-    <div class="caught-by" id="caught-by-text"></div>
-    <div class="story-box"><p id="caught-quote" style="text-align:center;color:#f5c842;font-size:14px;font-style:italic;"></p></div>
-    <button class="btn-retry" onclick="retryGame()">↩ TRY AGAIN</button>
+<div class="overlay show" id="start">
+  <div class="card">
+    <div class="eyebrow">GRAND ATRIUM STEALTH ADVENTURE</div>
+    <h1>ST. PAUL<br>ESCAPE</h1>
+    <p>You begin inside the <b>Grand Caged Central Hall</b>. Slip out through the atrium archways, hack the <b>Computer Lab Breaker</b>, crack the <b>Principal's Safe</b> upstairs, and escape before the patrols catch you.</p>
+    <div class="chips">
+      <span class="chip">GRAND CAGED ATRIUM</span>
+      <span class="chip">ARTICULATED NPCS</span>
+      <span class="chip">LOGIC PUZZLES</span>
+      <span class="chip">CAMERAS &amp; LOCKERS</span>
+    </div>
+    <p><b style="color:#e8d7a8">WASD</b> move · <b style="color:#e8d7a8">Mouse</b> look · <b style="color:#e8d7a8">E</b> interact / hide · <b style="color:#e8d7a8">Space</b> jump · <b style="color:#e8d7a8">Shift</b> sprint · <b style="color:#e8d7a8">Ctrl</b> sneak</p>
+    <button class="button" id="startBtn">ENTER THE SCHOOL</button>
   </div>
 </div>
 
-<!-- WIN SCREEN -->
-<div id="win-screen" class="overlay">
-  <div class="screen-inner">
-    <div style="font-size:64px;margin-bottom:12px;">🏃</div>
-    <div class="win-title">YOU ESCAPED!</div>
-    <div class="win-sub" id="win-exit-text"></div>
-    <div class="win-stats">
-      <div class="stat-row">Time Taken <span id="stat-time">0s</span></div>
-      <div class="stat-row">Times Nearly Caught <span id="stat-close">0</span></div>
-      <div class="stat-row">Exit Used <span id="stat-exit">-</span></div>
-    </div>
-    <div class="story-box"><p style="text-align:center;color:#00ff88;font-size:13px;font-style:italic;">"Run, Then, For Victory!"<br><span style="color:#888;font-size:11px;">— St. Paul H.S. School Indore</span></p></div>
-    <button class="btn-play" onclick="retryGame()">▶ PLAY AGAIN</button>
+<div class="overlay" id="puzzleModal">
+  <div class="card">
+    <div class="eyebrow" id="puzEyebrow">SECURITY TERMINAL</div>
+    <h1 id="puzTitle" style="font-size:26px">LOGIC OVERRIDE</h1>
+    <p id="puzDesc"></p>
+    <div class="puzzle-box" id="puzBody"></div>
+    <button class="button" id="puzSubmit">EXECUTE</button>
+    <button class="button" id="puzCancel" style="background:#2a302d;color:#ccc;margin-top:6px">ABORT [ESC]</button>
+  </div>
+</div>
+
+<div class="overlay" id="caught">
+  <div class="card caught">
+    <div class="eyebrow">PATROL INTERCEPT</div>
+    <h1>CAUGHT</h1>
+    <p id="caughtBy"></p>
+    <button class="button" id="retry1">TRY AGAIN</button>
+  </div>
+</div>
+
+<div class="overlay" id="win">
+  <div class="card victory">
+    <div class="eyebrow">THE BELL IS STILL RINGING</div>
+    <h1>YOU ESCAPED</h1>
+    <p id="winText"></p>
+    <p id="stats"></p>
+    <button class="button" id="retry2">PLAY AGAIN</button>
   </div>
 </div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script>
-// ═══════════════════════════════════════════════
-// ST. PAUL ESCAPE — GAME ENGINE (fixed)
-// ═══════════════════════════════════════════════
-
-let scene, camera, renderer, clock;
-let enemies = [], walls = [], exits = [];
-let player = { x: -8, z: -8, yaw: 0 };
-const SPAWN = { x: -8, z: -8 };
-let keys = {};
-let touchSprint = false, touchCrouch = false;
-let joystickDelta = { x: 0, y: 0 };
-let gameActive = false, loopRunning = false;
-let gameStartTime = 0, closeCalls = 0, lastDanger = 0;
-let stepTimer = 0, heartTimer = 0;
-let audioCtx = null;
-
-const WALL_H = 6, WALL_T = 0.3;
-const C = { wall_ext: 0xc8a96e, wall_int: 0x4a7c59, floor: 0x9e9e9e };
-
-const sprinting = () => keys.ShiftLeft || keys.ShiftRight || touchSprint;
-const crouching = () => keys.ControlLeft || keys.ControlRight || touchCrouch;
-
-// ─────── AUDIO ───────
-function initAudio() {
-  try {
-    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-    audioCtx.resume();
-  } catch (e) {}
-}
-function playTone(freq, dur, type = 'sine', vol = 0.3) {
-  if (!audioCtx) return;
-  const o = audioCtx.createOscillator();
-  const g = audioCtx.createGain();
-  o.connect(g); g.connect(audioCtx.destination);
-  o.type = type;
-  o.frequency.setValueAtTime(freq, audioCtx.currentTime);
-  g.gain.setValueAtTime(vol, audioCtx.currentTime);
-  g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
-  o.start(); o.stop(audioCtx.currentTime + dur);
-}
-function playBell() { [880, 1100, 660].forEach((f, i) => setTimeout(() => playTone(f, 0.4, 'sine', 0.4), i * 180)); }
-function playWhistle() {
-  if (!audioCtx) return;
-  const o = audioCtx.createOscillator();
-  const g = audioCtx.createGain();
-  o.connect(g); g.connect(audioCtx.destination);
-  const t = audioCtx.currentTime;
-  o.frequency.setValueAtTime(1800, t);
-  o.frequency.linearRampToValueAtTime(2200, t + 0.15);
-  o.frequency.linearRampToValueAtTime(1600, t + 0.4);
-  g.gain.setValueAtTime(0.4, t);
-  g.gain.exponentialRampToValueAtTime(0.001, t + 0.5);
-  o.start(); o.stop(t + 0.5);
-}
-function playHeartbeat() { [0, 0.15].forEach(t => setTimeout(() => playTone(60, 0.12, 'sine', 0.6), t * 1000)); }
-function playVictory() { [523, 659, 784, 1047].forEach((f, i) => setTimeout(() => playTone(f, 0.3, 'sine', 0.5), i * 120)); }
-function playCaughtSound() { [880, 660, 440, 220].forEach((f, i) => setTimeout(() => playTone(f, 0.2, 'sawtooth', 0.4), i * 100)); }
-
-// ─────── SCENE ───────
-function mat(color, extra = {}) { return new THREE.MeshLambertMaterial(Object.assign({ color }, extra)); }
-
-function initScene() {
-  scene = new THREE.Scene();
-  scene.background = new THREE.Color(0x87ceeb);
-  scene.fog = new THREE.Fog(0x87ceeb, 30, 80);
-
-  renderer = new THREE.WebGLRenderer({ canvas: document.getElementById('c'), antialias: true });
-  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
-
-  camera = new THREE.PerspectiveCamera(70, innerWidth / innerHeight, 0.1, 120);
-  clock = new THREE.Clock();
-
-  scene.add(new THREE.AmbientLight(0xfff5e0, 0.7));
-  const sun = new THREE.DirectionalLight(0xfff5cc, 0.9);
-  sun.position.set(20, 30, 20);
-  scene.add(sun);
-
-  buildWorld();
-  spawnEnemies();
-  resize();
-}
-
-function addBox(w, h, d, color, x, y, z) {
-  const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat(color));
-  m.position.set(x, y, z);
-  scene.add(m);
-  return m;
-}
-function addFloor(w, d, color, x, z) {
-  const m = new THREE.Mesh(new THREE.PlaneGeometry(w, d), mat(color));
-  m.rotation.x = -Math.PI / 2;
-  m.position.set(x, 0.02, z);
-  scene.add(m);
-}
-// Solid wall segment between two points (axis-aligned), with collider
-function wall(x1, z1, x2, z2, color = C.wall_int) {
-  const cx = (x1 + x2) / 2, cz = (z1 + z2) / 2;
-  const w = Math.abs(x2 - x1) + WALL_T, d = Math.abs(z2 - z1) + WALL_T;
-  addBox(w, WALL_H, d, color, cx, WALL_H / 2, cz);
-  walls.push({ x: cx, z: cz, w, d });
-}
-// Solid block (rooms, etc.)
-function block(x, z, w, d, color, h = 3) {
-  addBox(w, h, d, color, x, h / 2, z);
-  walls.push({ x, z, w, d });
-}
-function tree(x, z) {
-  const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.3, 2, 6), mat(0x5d4037));
-  trunk.position.set(x, 1, z);
-  scene.add(trunk);
-  const foil = new THREE.Mesh(new THREE.SphereGeometry(1.5, 8, 8), mat(0x2e7d32));
-  foil.position.set(x, 3, z);
-  scene.add(foil);
-  walls.push({ x, z, w: 1, d: 1 });
-}
-
-function buildWorld() {
-  // Ground
-  const ground = new THREE.Mesh(new THREE.PlaneGeometry(80, 80), mat(0xb0b0b0));
-  ground.rotation.x = -Math.PI / 2;
-  scene.add(ground);
-
-  // Outer boundary with three exit gaps (north gap = canteen, south gap = main gate, west gap = side gate)
-  wall(-38, -38, -2, -38, C.wall_ext); wall(2, -38, 38, -38, C.wall_ext);
-  wall(-38, 38, -2, 38, C.wall_ext);   wall(2, 38, 38, 38, C.wall_ext);
-  wall(-38, -38, -38, -2, C.wall_ext); wall(-38, 2, -38, 38, C.wall_ext);
-  wall(38, -38, 38, 38, C.wall_ext);
-
-  // Main hall (24x24) with doorways in the middle of each side
-  wall(-12, -12, -3, -12); wall(3, -12, 12, -12);
-  wall(-12, 12, -3, 12);   wall(3, 12, 12, 12);
-  wall(-12, -12, -12, -3); wall(-12, 3, -12, 12);
-  wall(12, -12, 12, -3);   wall(12, 3, 12, 12);
-  addFloor(24, 24, C.floor, 0, 0);
-
-  // North corridor -> Canteen
-  wall(-3, -12, -3, -30); wall(3, -12, 3, -30);
-  addFloor(6, 18, C.floor, 0, -21);
-  wall(-8, -30, -3, -30); wall(3, -30, 8, -30);   // canteen front wall with doorway
-  wall(-8, -30, -8, -38); wall(8, -30, 8, -38);   // canteen sides
-  addFloor(16, 8, C.floor, 0, -34);
-
-  // South corridor -> Main gate
-  wall(-3, 12, -3, 34); wall(3, 12, 3, 34);
-  addFloor(6, 22, C.floor, 0, 23);
-
-  // West corridor -> Side gate
-  wall(-12, -3, -38, -3); wall(-12, 3, -38, 3);
-  addFloor(26, 6, C.floor, -25, 0);
-
-  // East corridor (dead end)
-  wall(12, -3, 30, -3); wall(12, 3, 30, 3); wall(30, -3, 30, 3);
-  addFloor(18, 6, C.floor, 21, 0);
-
-  // Classrooms and offices (solid blocks)
-  block(-28, -8, 10, 8, 0x8b6914);   // IX-E
-  block(-28, 8, 10, 8, C.wall_int);  // Staff
-  block(28, -10, 10, 8, C.wall_int); // Library
-  block(-20, -24, 8, 8, C.wall_int); // Office
-  block(20, -24, 8, 8, C.wall_int);  // Lab
-
-  // Basketball court (decorative)
-  addFloor(14, 22, 0x8b4513, 28, 16);
-
-  // Trees (solid)
-  [[-30, 28], [-18, 33], [10, 33], [-32, -30], [32, -30], [-12, -34], [30, 31]].forEach(([x, z]) => tree(x, z));
-
-  // Exits
-  createExit(0, 38, 'MAIN GATE', 0x00ff88, true);
-  createExit(-38, 0, 'SIDE GATE', 0x00aaff, false);
-  createExit(0, -38, 'CANTEEN EXIT', 0xffaa00, true);
-}
-
-function createExit(x, z, name, color, horizontalGate) {
-  const panel = new THREE.Mesh(
-    new THREE.BoxGeometry(horizontalGate ? 4 : 0.2, 3, horizontalGate ? 0.2 : 4),
-    new THREE.MeshLambertMaterial({ color, transparent: true, opacity: 0.5, emissive: color, emissiveIntensity: 0.4 })
-  );
-  panel.position.set(x, 1.5, z);
-  scene.add(panel);
-  const light = new THREE.PointLight(color, 1, 10);
-  light.position.set(x, 2.5, z);
-  scene.add(light);
-  exits.push({ x, z, name, color, mesh: panel, reached: false });
-}
-
-// ─────── ENEMIES ───────
-const ENEMY_DEFS = [
-  {
-    name: 'FATHER', color: 0x4a148c, speed: 1.6, range: 9,
-    route: [[4, 4], [6, -6], [-6, -6], [-6, 6]],
-    quote: '"You are supposed to be in class, child."',
-    caught: 'The Father caught you during his morning rounds.'
-  },
-  {
-    name: 'SISTER', color: 0x1a237e, speed: 2.4, range: 7,
-    route: [[0, -20], [0, -32], [0, -20], [0, -8]],
-    quote: '"This behaviour is unacceptable!"',
-    caught: 'Sister spotted you sneaking through the corridor.'
-  },
-  {
-    name: 'DISC. SIR', color: 0x4e342e, speed: 1.4, range: 11,
-    route: [[-20, 22], [-20, 36], [20, 36], [20, 22]],
-    quote: '"OI! Where do you think you\'re going?!"',
-    caught: 'Discipline Sir blew his whistle. You\'re done.'
-  }
-];
-
-function spawnEnemies() {
-  enemies = ENEMY_DEFS.map(def => {
-    const body = new THREE.Mesh(new THREE.CylinderGeometry(0.35, 0.35, 1.7, 8), mat(def.color));
-    scene.add(body);
-    const warnMat = new THREE.MeshBasicMaterial({ color: 0xff2222, transparent: true, opacity: 0 });
-    const warn = new THREE.Mesh(new THREE.SphereGeometry(0.25, 8, 8), warnMat);
-    warn.position.y = 1.1;
-    body.add(warn);
-    return Object.assign({}, def, { mesh: body, warnMat, x: 0, z: 0, idx: 0, angle: 0, chasing: false, lostTimer: 0, stuck: 0 });
-  });
-  enemies.forEach(resetEnemy);
-}
-
-function resetEnemy(e) {
-  e.x = e.route[0][0]; e.z = e.route[0][1];
-  e.idx = 0; e.angle = 0;
-  e.chasing = false; e.lostTimer = 0; e.stuck = 0;
-  e.mesh.position.set(e.x, 0.85, e.z);
-  e.warnMat.opacity = 0;
-}
-
-// ─────── COLLISION & LINE OF SIGHT ───────
-function circleRectCollide(cx, cz, r, rx, rz, rw, rd) {
-  const nearX = Math.max(rx - rw / 2, Math.min(cx, rx + rw / 2));
-  const nearZ = Math.max(rz - rd / 2, Math.min(cz, rz + rd / 2));
-  const dx = cx - nearX, dz = cz - nearZ;
-  return dx * dx + dz * dz < r * r;
-}
-function inWall(x, z, r) {
-  return walls.some(w => circleRectCollide(x, z, r, w.x, w.z, w.w, w.d));
-}
-function tryMove(x, z, r) {
-  if (Math.abs(x) > 37.5 || Math.abs(z) > 37.5) return false;
-  return !inWall(x, z, r);
-}
-function hasLOS(x1, z1, x2, z2) {
-  const steps = Math.ceil(Math.hypot(x2 - x1, z2 - z1) / 0.5);
-  for (let i = 1; i < steps; i++) {
-    const t = i / steps;
-    if (inWall(x1 + (x2 - x1) * t, z1 + (z2 - z1) * t, 0)) return false;
-  }
-  return true;
-}
-function angDiff(a, b) {
-  let d = (a - b) % (Math.PI * 2);
-  if (d > Math.PI) d -= Math.PI * 2;
-  if (d < -Math.PI) d += Math.PI * 2;
-  return d;
-}
-
-// ─────── PLAYER ───────
-function movePlayer(dt) {
-  let f = 0, s = 0;
-  if (keys.KeyW || keys.ArrowUp) f += 1;
-  if (keys.KeyS || keys.ArrowDown) f -= 1;
-  if (keys.KeyD || keys.ArrowRight) s += 1;
-  if (keys.KeyA || keys.ArrowLeft) s -= 1;
-  if (Math.abs(joystickDelta.y) > 0.1) f += -joystickDelta.y;
-  if (Math.abs(joystickDelta.x) > 0.1) s += joystickDelta.x;
-
-  const len = Math.hypot(f, s);
-  if (len === 0) return false;
-  if (len > 1) { f /= len; s /= len; }
-
-  const spd = crouching() ? 2.2 : sprinting() ? 6.5 : 4.0;
-  const fx = -Math.sin(player.yaw), fz = -Math.cos(player.yaw);
-  const rx = Math.cos(player.yaw), rz = -Math.sin(player.yaw);
-  const dx = (fx * f + rx * s) * spd * dt;
-  const dz = (fz * f + rz * s) * spd * dt;
-
-  if (tryMove(player.x + dx, player.z, 0.4)) player.x += dx;
-  if (tryMove(player.x, player.z + dz, 0.4)) player.z += dz;
-  return true;
-}
-
-// ─────── ENEMY AI ───────
-function updateEnemies(dt) {
-  let danger = 0;
-  let caughtBy = null;
-
-  for (const e of enemies) {
-    const pdx = player.x - e.x, pdz = player.z - e.z;
-    const pDist = Math.hypot(pdx, pdz);
-    const range = e.range * (sprinting() ? 1.5 : crouching() ? 0.5 : 1);
-    const toPlayer = Math.atan2(pdx, pdz);
-    const inFront = pDist < 2 || Math.abs(angDiff(toPlayer, e.angle)) < 1.2;
-    const seesPlayer = pDist < range && inFront && hasLOS(e.x, e.z, player.x, player.z);
-
-    if (seesPlayer) {
-      if (!e.chasing) playWhistle();
-      e.chasing = true;
-      e.lostTimer = 0;
-      danger = Math.max(danger, 1 - pDist / range);
-    } else if (e.chasing) {
-      e.lostTimer += dt;
-      if (e.lostTimer > 2.5) e.chasing = false;
-    }
-
-    // Choose target
-    let tx, tz;
-    if (e.chasing) {
-      tx = player.x; tz = player.z;
-    } else {
-      const wp = e.route[e.idx];
-      tx = wp[0]; tz = wp[1];
-      if (Math.hypot(tx - e.x, tz - e.z) < 0.8) e.idx = (e.idx + 1) % e.route.length;
-    }
-
-    // Move toward target
-    const dx = tx - e.x, dz = tz - e.z;
-    if (Math.hypot(dx, dz) > 0.05) {
-      const target = Math.atan2(dx, dz);
-      e.angle += angDiff(target, e.angle) * Math.min(1, dt * 4);
-      const step = (e.chasing ? e.speed * 1.7 : e.speed) * dt;
-      const nx = e.x + Math.sin(e.angle) * step;
-      const nz = e.z + Math.cos(e.angle) * step;
-      let moved = false;
-      if (tryMove(nx, e.z, 0.35)) { e.x = nx; moved = true; }
-      if (tryMove(e.x, nz, 0.35)) { e.z = nz; moved = true; }
-      // If stuck on a wall while patrolling, skip to next waypoint
-      if (!e.chasing) {
-        if (moved) e.stuck = 0;
-        else {
-          e.stuck += dt;
-          if (e.stuck > 1) { e.idx = (e.idx + 1) % e.route.length; e.stuck = 0; }
-        }
-      }
-    }
-
-    e.mesh.position.set(e.x, 0.85, e.z);
-    e.mesh.rotation.y = e.angle;
-    e.warnMat.opacity = e.chasing ? 0.9 : seesPlayer ? 0.5 : 0;
-
-    if (pDist < 0.9) caughtBy = e;
-  }
-  return { danger, caughtBy };
-}
-
-// ─────── GAME LOOP ───────
-function update() {
-  const dt = Math.min(clock.getDelta(), 0.05);
-  const t = clock.getElapsedTime();
-  if (!gameActive) return;
-
-  const moved = movePlayer(dt);
-  if (moved) {
-    stepTimer += dt;
-    const rate = sprinting() ? 0.28 : crouching() ? 0.6 : 0.42;
-    if (stepTimer > rate) {
-      stepTimer = 0;
-      playTone(90 + Math.random() * 30, 0.08, 'sine', crouching() ? 0.03 : sprinting() ? 0.12 : 0.06);
-    }
-  }
-
-  camera.position.set(player.x, crouching() ? 0.9 : 1.6, player.z);
-  camera.rotation.set(0, player.yaw, 0);
-
-  const { danger, caughtBy } = updateEnemies(dt);
-
-  document.getElementById('danger-fill').style.width = (danger * 100) + '%';
-  if (danger > 0.7 && lastDanger <= 0.7) {
-    closeCalls++;
-    showAlert('DANGER! Someone spotted you!');
-  }
-  lastDanger = danger;
-  if (danger > 0.6) {
-    heartTimer += dt;
-    if (heartTimer > 0.45) { heartTimer = 0; playHeartbeat(); }
-  }
-
-  for (const ex of exits) {
-    ex.mesh.material.emissiveIntensity = 0.3 + 0.2 * Math.sin(t * 3);
-    if (!ex.reached && Math.hypot(player.x - ex.x, player.z - ex.z) < 2.5) {
-      ex.reached = true;
-      triggerWin(ex.name);
-      return;
-    }
-  }
-
-  if (caughtBy) { triggerCaught(caughtBy); return; }
-
-  drawMinimap();
-}
-
-function loop() {
-  requestAnimationFrame(loop);
-  update();
-  renderer.render(scene, camera);
-}
-
-// ─────── MINIMAP ───────
-function drawMinimap() {
-  const mm = document.getElementById('mm');
-  const ctx = mm.getContext('2d');
-  const s = mm.width, scale = s / 80;
-  ctx.clearRect(0, 0, s, s);
-  ctx.fillStyle = 'rgba(0,0,0,0.5)';
-  ctx.fillRect(0, 0, s, s);
-
-  ctx.fillStyle = '#4a7c59';
-  walls.forEach(w => ctx.fillRect((w.x - w.w / 2 + 40) * scale, (w.z - w.d / 2 + 40) * scale, w.w * scale, w.d * scale));
-
-  exits.forEach(ex => {
-    ctx.fillStyle = ex.reached ? '#444' : '#' + ex.color.toString(16).padStart(6, '0');
-    ctx.fillRect((ex.x + 40 - 2) * scale, (ex.z + 40 - 2) * scale, 4 * scale, 4 * scale);
-  });
-
-  enemies.forEach(e => {
-    ctx.fillStyle = e.chasing ? '#ff0000' : '#ff8800';
-    ctx.beginPath();
-    ctx.arc((e.x + 40) * scale, (e.z + 40) * scale, 2.5, 0, Math.PI * 2);
-    ctx.fill();
-  });
-
-  ctx.fillStyle = '#00aaff';
-  ctx.beginPath();
-  ctx.arc((player.x + 40) * scale, (player.z + 40) * scale, 3, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.strokeStyle = '#00aaff';
-  ctx.beginPath();
-  ctx.moveTo((player.x + 40) * scale, (player.z + 40) * scale);
-  ctx.lineTo((player.x - Math.sin(player.yaw) * 4 + 40) * scale, (player.z - Math.cos(player.yaw) * 4 + 40) * scale);
-  ctx.stroke();
-}
-
-// ─────── ALERTS ───────
-let alertTimeout = null;
-function showAlert(msg) {
-  const el = document.getElementById('alert-popup');
-  el.textContent = msg;
-  el.classList.add('show');
-  if (alertTimeout) clearTimeout(alertTimeout);
-  alertTimeout = setTimeout(() => el.classList.remove('show'), 2000);
-}
-
-// ─────── STATE ───────
-function resetGame() {
-  player.x = SPAWN.x; player.z = SPAWN.z; player.yaw = 0;
-  enemies.forEach(resetEnemy);
-  exits.forEach(ex => ex.reached = false);
-  closeCalls = 0; lastDanger = 0;
-  gameStartTime = Date.now();
-  gameActive = true;
-}
-
-function startGame() {
-  document.getElementById('start-screen').style.display = 'none';
-  initAudio();
-  if (!scene) initScene();
-  resetGame();
-  document.getElementById('minimap').style.display = 'block';
-  if (isMobile()) document.getElementById('mobile-controls').style.display = 'block';
-  showAlert('Escape before anyone sees you!');
-  playBell();
-  if (!loopRunning) { loopRunning = true; loop(); }
-}
-
-function triggerCaught(enemy) {
-  gameActive = false;
-  playCaughtSound();
-  document.getElementById('caught-by-text').textContent = enemy.caught;
-  document.getElementById('caught-quote').textContent = enemy.quote;
-  document.getElementById('caught-screen').style.display = 'flex';
-}
-
-function triggerWin(exitName) {
-  gameActive = false;
-  playVictory();
-  const elapsed = Math.round((Date.now() - gameStartTime) / 1000);
-  document.getElementById('win-exit-text').textContent = `You slipped through the ${exitName}.`;
-  document.getElementById('stat-time').textContent = elapsed + 's';
-  document.getElementById('stat-close').textContent = closeCalls;
-  document.getElementById('stat-exit').textContent = exitName;
-  document.getElementById('win-screen').style.display = 'flex';
-}
-
-function retryGame() {
-  document.getElementById('caught-screen').style.display = 'none';
-  document.getElementById('win-screen').style.display = 'none';
-  resetGame();
-  showAlert('Try again. Be smarter this time.');
-}
-
-// ─────── INPUT: KEYBOARD ───────
-const GAME_KEYS = ['KeyW', 'KeyA', 'KeyS', 'KeyD', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight',
-                   'ShiftLeft', 'ShiftRight', 'ControlLeft', 'ControlRight', 'Space'];
-window.addEventListener('keydown', e => {
-  keys[e.code] = true;
-  if (gameActive && GAME_KEYS.includes(e.code)) e.preventDefault();
-});
-window.addEventListener('keyup', e => { keys[e.code] = false; });
-window.addEventListener('blur', () => { keys = {}; });
-
-// ─────── INPUT: MOUSE ───────
-const canvas = document.getElementById('c');
-let dragging = false, lastMouseX = 0;
-canvas.addEventListener('mousedown', e => { dragging = true; lastMouseX = e.clientX; });
-window.addEventListener('mouseup', () => { dragging = false; });
-window.addEventListener('mousemove', e => {
-  if (!gameActive) return;
-  if (document.pointerLockElement === canvas) {
-    player.yaw -= e.movementX * 0.003;
-  } else if (dragging) {
-    player.yaw -= (e.clientX - lastMouseX) * 0.005;
-    lastMouseX = e.clientX;
-  }
-});
-canvas.addEventListener('click', () => {
-  if (gameActive && !isMobile() && canvas.requestPointerLock) canvas.requestPointerLock();
-});
-
-// ─────── INPUT: TOUCH ───────
-function isMobile() {
-  return /Android|iPhone|iPad|iPod|Touch/i.test(navigator.userAgent) || 'ontouchstart' in window;
-}
-
-const jZone = document.getElementById('joystick-zone');
-const jStick = document.getElementById('joystick-stick');
-let joyActive = false, joyOrigin = { x: 0, y: 0 };
-
-jZone.addEventListener('touchstart', e => {
-  joyActive = true;
-  const t = e.touches[0];
-  joyOrigin = { x: t.clientX, y: t.clientY };
-  e.preventDefault();
-}, { passive: false });
-
-jZone.addEventListener('touchmove', e => {
-  if (!joyActive) return;
-  const t = e.touches[0];
-  let dx = t.clientX - joyOrigin.x, dy = t.clientY - joyOrigin.y;
-  const max = 40;
-  const dist = Math.hypot(dx, dy);
-  if (dist > max) { dx *= max / dist; dy *= max / dist; }
-  jStick.style.left = (40 + dx) + 'px';
-  jStick.style.top = (40 + dy) + 'px';
-  joystickDelta = { x: dx / max, y: dy / max };
-  e.preventDefault();
-}, { passive: false });
-
-['touchend', 'touchcancel'].forEach(ev => {
-  jZone.addEventListener(ev, () => {
-    joyActive = false;
-    joystickDelta = { x: 0, y: 0 };
-    jStick.style.left = '40px';
-    jStick.style.top = '40px';
-  });
-});
-
-// Look by dragging on the right half of the screen
-let lookTouchId = null, lastLookX = 0;
-canvas.addEventListener('touchstart', e => {
-  for (const t of e.changedTouches) {
-    if (t.clientX > window.innerWidth / 2) { lookTouchId = t.identifier; lastLookX = t.clientX; }
-  }
-  e.preventDefault();
-}, { passive: false });
-canvas.addEventListener('touchmove', e => {
-  for (const t of e.changedTouches) {
-    if (t.identifier === lookTouchId) {
-      player.yaw -= (t.clientX - lastLookX) * 0.008;
-      lastLookX = t.clientX;
-    }
-  }
-  e.preventDefault();
-}, { passive: false });
-canvas.addEventListener('touchend', e => {
-  for (const t of e.changedTouches) if (t.identifier === lookTouchId) lookTouchId = null;
-});
-
-const btnSprint = document.getElementById('btn-sprint');
-const btnCrouch = document.getElementById('btn-crouch');
-btnSprint.addEventListener('touchstart', e => { touchSprint = true; e.preventDefault(); }, { passive: false });
-btnSprint.addEventListener('touchend', () => { touchSprint = false; });
-btnCrouch.addEventListener('touchstart', e => { touchCrouch = true; e.preventDefault(); }, { passive: false });
-btnCrouch.addEventListener('touchend', () => { touchCrouch = false; });
-
-// ─────── RESIZE ───────
-function resize() {
-  if (!renderer) return;
-  renderer.setSize(innerWidth, innerHeight);
-  camera.aspect = innerWidth / innerHeight;
-  camera.updateProjectionMatrix();
-}
-window.addEventListener('resize', resize);
-window.addEventListener('orientationchange', () => setTimeout(resize, 200));
-
-if (isMobile()) {
-  document.querySelector('.controls-hint').innerHTML =
-    'Joystick (left) — Move &nbsp;|&nbsp; Drag (right side) — Look<br>SPRINT &amp; SNEAK buttons bottom right';
-}
-</script>
+<script src="audio.js"></script>
+<script src="world.js"></script>
+<script src="game.js"></script>
 </body>
 </html>
