@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+  <g transform="scale(16)">
+    <rect width="32" height="32" rx="7" fill="#0F0D0B"/>
+  <!-- door / gate -->
+    <path d="M2.6 28V10.8a5.4 5.4 0 0 1 10.8 0V28Z" fill="#FF6A14"/>
+    <path d="M6 28V12.4a2 2 0 0 1 4 0V28Z" fill="#0F0D0B"/>
+    <!-- escape arrow breaking out -->
+    <path d="M11 13.8h9.8V9.2L29.4 17l-8.6 7.8v-5.6H11Z" fill="#FF6A14"/>
+  </g>
+</svg>
